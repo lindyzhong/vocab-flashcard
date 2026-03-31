@@ -175,6 +175,107 @@ button:active { transform: scale(0.96); }
 .star-badge { font-size: 13px; }
 
 /* ══════════════════════════════════════════
+   FLASH REVIEW SCREEN (3-phase review)
+══════════════════════════════════════════ */
+#flash-review { background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+#flash-review .topbar { background: transparent; }
+
+.review-phase-bar {
+  display: flex; gap: 4px; padding: 0 16px 8px;
+}
+.review-phase-dot {
+  flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.15);
+  transition: background 0.4s;
+}
+.review-phase-dot.active { background: var(--gold); }
+.review-phase-dot.done { background: var(--green); }
+
+.review-phase-label {
+  text-align: center; color: rgba(255,255,255,0.6); font-size: 12px;
+  padding: 0 16px 4px; font-weight: 600;
+}
+
+.review-card-area {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 16px; gap: 16px;
+}
+
+.review-card {
+  width: 100%; max-width: 360px; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+  padding: 28px 24px; text-align: center; position: relative;
+  backdrop-filter: blur(10px); min-height: 180px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+}
+
+.review-en {
+  font-size: 30px; font-weight: 800; color: #fff; letter-spacing: 1px;
+}
+.review-ph {
+  font-size: 14px; color: rgba(255,255,255,0.5);
+}
+.review-zh {
+  font-size: 22px; font-weight: 700; color: var(--gold);
+}
+.review-hint {
+  font-size: 28px; font-weight: 700; color: rgba(255,255,255,0.7);
+  letter-spacing: 4px; font-family: 'Courier New', monospace;
+}
+.review-sentence {
+  font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.5;
+}
+
+.review-input-wrap {
+  width: 100%; max-width: 320px;
+}
+.review-input {
+  width: 100%; padding: 14px 16px; border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 14px; background: rgba(255,255,255,0.08); color: #fff;
+  font-size: 22px; font-weight: 700; text-align: center; outline: none;
+  font-family: 'Courier New', monospace; letter-spacing: 2px;
+}
+.review-input:focus { border-color: var(--gold); }
+.review-input.correct { border-color: var(--green); background: rgba(39,174,96,0.15); }
+.review-input.wrong { border-color: var(--coral); background: rgba(232,84,58,0.15); }
+
+.review-feedback {
+  font-size: 15px; font-weight: 700; min-height: 24px;
+  transition: all 0.3s;
+}
+.review-feedback.ok { color: var(--green); }
+.review-feedback.fail { color: var(--coral); }
+
+.review-progress-text {
+  color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 600;
+}
+
+.review-controls {
+  display: flex; gap: 12px; padding: 12px 16px 24px; flex-shrink: 0;
+}
+.review-btn {
+  flex: 1; padding: 14px; border-radius: 14px; font-size: 15px;
+  font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.review-btn.primary { background: var(--gold); color: #fff; }
+.review-btn.secondary { background: rgba(255,255,255,0.12); color: #fff; }
+.review-btn.success { background: var(--green); color: #fff; }
+.review-btn.danger { background: var(--coral); color: #fff; }
+.review-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+.review-summary {
+  width: 100%; max-width: 360px; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+  padding: 28px 24px; text-align: center; backdrop-filter: blur(10px);
+}
+.review-summary h2 { color: #fff; font-size: 22px; margin-bottom: 12px; }
+.review-summary .stat-row {
+  display: flex; justify-content: space-around; margin: 16px 0;
+}
+.review-summary .stat-item { text-align: center; }
+.review-summary .stat-num { font-size: 28px; font-weight: 800; color: var(--gold); }
+.review-summary .stat-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+/* ══════════════════════════════════════════
    RANDOM SCREEN (Teacher Mode)
 ══════════════════════════════════════════ */
 #random { background: linear-gradient(160deg, #0D2A50 0%, var(--navy) 100%); }
@@ -460,8 +561,8 @@ button:active { transform: scale(0.96); }
     <div class="mode-grid">
       <button class="mode-card flash" onclick="goFlash()">
         <div class="icon">🃏</div>
-        <h3>词卡翻转</h3>
-        <p>点击翻转查看释义，标记掌握情况</p>
+        <h3>词卡学习</h3>
+        <p>学习→复习→部分拼写→完整拼写，四阶段掌握</p>
       </button>
       <button class="mode-card random" onclick="goRandom()">
         <div class="icon">🎯</div>
@@ -499,43 +600,112 @@ button:active { transform: scale(0.96); }
   </div>
 </div>
 
+<!-- Old flash screen removed — replaced by flash-review 4-phase learning -->
+
 <!-- ═══════════════════════════════════════
-  FLASHCARD SCREEN
+  FLASH LEARN SCREEN (4-phase structured learning)
 ═══════════════════════════════════════ -->
-<div id="flash" class="screen">
+<div id="flash-review" class="screen">
   <div class="topbar">
-    <button class="back-btn" onclick="goHome()">← 返回</button>
+    <button class="back-btn" onclick="reviewQuit()">← 放弃</button>
     <div style="flex:1;">
-      <h1>词卡翻转</h1>
+      <h1 id="review-title">学习新词</h1>
     </div>
-    <button id="speak-toggle" onclick="toggleSpeak()"
-      style="background:rgba(255,255,255,0.15);color:#fff;border-radius:8px;padding:6px 10px;font-size:18px;"
-      title="开关发音">🔇</button>
-    <div id="flash-star-count" style="font-size:13px;color:var(--gold);font-weight:700;margin-left:6px;"></div>
+    <button id="review-speak-toggle" onclick="toggleReviewSpeak()"
+      style="background:rgba(245,166,35,0.35);color:#fff;border-radius:8px;padding:6px 10px;font-size:18px;"
+      title="开关发音">🔊</button>
   </div>
+
+  <div class="review-phase-bar">
+    <div class="review-phase-dot" id="rp-dot-1"></div>
+    <div class="review-phase-dot" id="rp-dot-2"></div>
+    <div class="review-phase-dot" id="rp-dot-3"></div>
+    <div class="review-phase-dot" id="rp-dot-4"></div>
+  </div>
+  <div class="review-phase-label" id="review-phase-label">阶段 1/4：学习新词</div>
+
   <div class="progress-bar-wrap">
-    <div class="progress-bar"><div class="progress-fill" id="flash-progress"></div></div>
-    <div class="progress-text" id="flash-progress-text"></div>
+    <div class="progress-bar"><div class="progress-fill" id="review-progress"></div></div>
+    <div class="review-progress-text" id="review-progress-text">1 / 10</div>
   </div>
-  <div class="card-stage" id="card-stage">
-    <div class="flashcard" id="flashcard" onclick="flipCard()">
-      <div class="card-face card-front">
-        <div class="unit-tag" id="cf-unit"></div>
-        <div class="card-word" id="cf-word"></div>
-        <div class="card-phonetic" id="cf-phonetic"></div>
-        <div class="flip-hint">点击翻转 👆</div>
+
+  <!-- Phase 1: Learn new words (flashcard flip) -->
+  <div id="review-p1" class="review-card-area" style="display:none;">
+    <div class="review-card" id="review-p1-card" onclick="reviewP1Flip()">
+      <div class="review-en" id="rp1-en"></div>
+      <div class="review-ph" id="rp1-ph"></div>
+      <div id="rp1-answer" style="display:none;">
+        <div class="review-zh" id="rp1-zh"></div>
+        <div class="review-sentence" id="rp1-ex"></div>
       </div>
-      <div class="card-face card-back">
-        <div class="unit-tag" id="cb-unit"></div>
-        <div class="card-meaning" id="cb-meaning"></div>
-        <div class="card-sentence" id="cb-sentence"></div>
-      </div>
+      <div id="rp1-flip-hint" style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:8px;">点击卡片查看释义 👆</div>
     </div>
   </div>
-  <div class="flash-controls">
-    <button class="flash-btn prev" onclick="flashNav(-1)">← 上一个</button>
-    <button class="flash-btn mark" onclick="markMastered()" id="mark-btn">⭐ 标记</button>
-    <button class="flash-btn next" onclick="flashNav(1)">下一个 →</button>
+
+  <!-- Phase 2: Quick review (remember / not remember) -->
+  <div id="review-p2" class="review-card-area" style="display:none;">
+    <div class="review-card" id="review-p2-card" onclick="reviewP2Flip()">
+      <div class="review-en" id="rp2-en"></div>
+      <div class="review-ph" id="rp2-ph"></div>
+      <div id="rp2-answer" style="display:none;">
+        <div class="review-zh" id="rp2-zh"></div>
+        <div class="review-sentence" id="rp2-ex"></div>
+      </div>
+      <div id="rp2-flip-hint" style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:8px;">点击翻转查看释义 👆</div>
+    </div>
+  </div>
+
+  <!-- Phase 3: Partial spelling -->
+  <div id="review-p3" class="review-card-area" style="display:none;">
+    <div class="review-card">
+      <div class="review-zh" id="rp3-zh"></div>
+      <div class="review-hint" id="rp3-hint"></div>
+      <div class="review-sentence" id="rp3-ex"></div>
+    </div>
+    <div class="review-input-wrap">
+      <input class="review-input" id="rp3-input" type="text" autocomplete="off" autocapitalize="none" placeholder="输入完整单词…">
+    </div>
+    <div class="review-feedback" id="rp3-feedback"></div>
+  </div>
+
+  <!-- Phase 4: Full spelling -->
+  <div id="review-p4" class="review-card-area" style="display:none;">
+    <div class="review-card">
+      <div class="review-zh" id="rp4-zh"></div>
+      <div class="review-sentence" id="rp4-ex"></div>
+    </div>
+    <div class="review-input-wrap">
+      <input class="review-input" id="rp4-input" type="text" autocomplete="off" autocapitalize="none" placeholder="拼写完整单词…">
+    </div>
+    <div class="review-feedback" id="rp4-feedback"></div>
+  </div>
+
+  <!-- Summary after all 4 phases -->
+  <div id="review-summary" class="review-card-area" style="display:none;">
+    <div class="review-summary">
+      <div style="font-size:48px;margin-bottom:8px;">🎉</div>
+      <h2>10个单词全部掌握！</h2>
+      <div class="stat-row">
+        <div class="stat-item">
+          <div class="stat-num" id="rs-p2"></div>
+          <div class="stat-label">复习</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="rs-p3"></div>
+          <div class="stat-label">部分拼写</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="rs-p4"></div>
+          <div class="stat-label">完整拼写</div>
+        </div>
+      </div>
+      <div style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:8px;" id="rs-mastered-msg"></div>
+    </div>
+  </div>
+
+  <div class="review-controls" id="review-controls">
+    <button class="review-btn secondary" id="rv-btn-left" onclick="reviewLeftAction()">🚪 放弃</button>
+    <button class="review-btn primary" id="rv-btn-right" onclick="reviewRightAction()">下一个 →</button>
   </div>
 </div>
 
@@ -568,7 +738,7 @@ button:active { transform: scale(0.96); }
 ═══════════════════════════════════════ -->
 <div id="quiz" class="screen">
   <div class="topbar">
-    <button class="back-btn" onclick="goHome()">← 返回</button>
+    <button class="back-btn" onclick="exitQuiz()">← 返回</button>
     <h1>闯关测试</h1>
   </div>
   <div class="quiz-header">
@@ -2499,140 +2669,551 @@ function selectUnit(u) {
 }
 
 // ═══════════════════════════════════════
-// FLASHCARD MODE
+// FLASHCARD MODE (4-phase structured learning)
 // ═══════════════════════════════════════
-function goFlash() {
-  state.words = [...getActiveWords()];
-  if (!state.words.length) { showToast('当前单元没有单词'); return; }
-  state.flashOrder = shuffle([...Array(state.words.length).keys()]);
-  state.flashIdx = 0;
-  state.flashSessionCount = 0;
-  renderFlash();
-  goScreen('flash');
-}
 
-// ─── Pronunciation ────────────────────
+// ─── Pronunciation (global) ───────────
 function speakWord(text) {
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-GB'; u.rate = 0.9;
+  u.lang = 'en-GB'; u.rate = 0.85;
   window.speechSynthesis.speak(u);
 }
 
-function toggleSpeak() {
-  state.speakEnabled = !state.speakEnabled;
-  const btn = document.getElementById('speak-toggle');
-  btn.textContent = state.speakEnabled ? '🔊' : '🔇';
-  btn.style.background = state.speakEnabled
-    ? 'rgba(245,166,35,0.35)' : 'rgba(255,255,255,0.15)';
-  showToast(state.speakEnabled ? '🔊 自动朗读已开启' : '🔇 自动朗读已关闭');
-  if (state.speakEnabled && state.words.length) {
-    const w = state.words[state.flashOrder[state.flashIdx]];
-    if (w) speakWord(w.en);
+// ─── Review state ─────────────────────
+const reviewState = {
+  allWords: [],        // all active words for the unit
+  batchStart: 0,       // index into allWords where current batch starts
+  words: [],           // current batch of 10 words
+  phase: 1,            // current phase 1-4
+  idx: 0,              // current word index within pending
+  pending: [],         // indices of words not yet passed
+  passed: [],          // indices passed in current phase
+  flipped: false,      // phase 1/2: whether card is flipped
+  speakEnabled: true,  // pronunciation on by default
+  attempts: {1:0, 2:0, 3:0, 4:0},
+  correct:  {1:0, 2:0, 3:0, 4:0},
+  answered: false,     // for phase 3/4: has current been answered
+  wasCorrect: false,
+};
+
+// ─── Entry point ──────────────────────
+function goFlash() {
+  const allWords = getActiveWords();
+  if (!allWords.length) { showToast('当前单元没有单词'); return; }
+
+  // Filter to unmastered words first, then mastered as backup
+  const unmastered = allWords.filter(w => !state.masteredIds.has(w.id));
+  reviewState.allWords = unmastered.length > 0 ? shuffle([...unmastered]) : shuffle([...allWords]);
+  reviewState.batchStart = 0;
+  startBatch();
+}
+
+function startBatch() {
+  // Pick next 10 (or fewer) words
+  const remaining = reviewState.allWords.slice(reviewState.batchStart);
+  if (remaining.length === 0) {
+    showToast('🎉 所有单词都已学完！');
+    goHome();
+    return;
   }
+  const batch = remaining.slice(0, 10);
+  reviewState.words = batch.map(w => ({...w}));
+  reviewState.phase = 1;
+  reviewState.idx = 0;
+  // Phase 1: sequential order (not shuffled) so students learn in order
+  reviewState.pending = [...Array(batch.length).keys()];
+  reviewState.passed = [];
+  reviewState.flipped = false;
+  reviewState.speakEnabled = true;
+  reviewState.attempts = {1:0, 2:0, 3:0, 4:0};
+  reviewState.correct  = {1:0, 2:0, 3:0, 4:0};
+  reviewState.answered = false;
+
+  document.getElementById('review-speak-toggle').textContent = '🔊';
+  document.getElementById('review-speak-toggle').style.background = 'rgba(245,166,35,0.35)';
+  goScreen('flash-review');
+  renderReview();
 }
 
-function flashCheckIfNeeded() {
-  if (state.flashSessionCount > 0 && state.flashSessionCount % 10 === 0) {
-    showCheckpoint({
-      count: state.flashSessionCount,
-      title: '已看完',
-      yesLabel: '✅ 继续翻 10 张',
-      showStats: false,
-      continueCb: null,   // just dismiss and stay
-      exitCb: goHome,
-    });
-    return true;
+function toggleReviewSpeak() {
+  reviewState.speakEnabled = !reviewState.speakEnabled;
+  const btn = document.getElementById('review-speak-toggle');
+  btn.textContent = reviewState.speakEnabled ? '🔊' : '🔇';
+  btn.style.background = reviewState.speakEnabled ? 'rgba(245,166,35,0.35)' : 'rgba(255,255,255,0.15)';
+}
+
+function reviewSpeak(text) {
+  if (!reviewState.speakEnabled) return;
+  speakWord(text);
+}
+
+// ─── Main render dispatcher ───────────
+function renderReview() {
+  const p = reviewState.phase;
+  const total = reviewState.words.length;
+
+  // Phase dots (4 dots)
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('rp-dot-' + i);
+    dot.className = 'review-phase-dot' + (i < p ? ' done' : i === p ? ' active' : '');
   }
-  return false;
-}
 
-function renderFlash() {
-  const idx = state.flashOrder[state.flashIdx];
-  const w = state.words[idx];
-  const card = document.getElementById('flashcard');
-  card.classList.remove('flipped');
+  // Phase label
+  const labels = {
+    1: '阶段 1/4：学习新词',
+    2: '阶段 2/4：快速复习',
+    3: '阶段 3/4：部分拼写',
+    4: '阶段 4/4：完整拼写'
+  };
+  document.getElementById('review-phase-label').textContent = labels[p] || '';
 
-  const puLabel = w.pu === 'ket' ? 'KET' : `PU${w.pu}`;
-  const unitLabel = w.unit ? ` U${w.unit}` : '';
-  document.getElementById('cf-unit').textContent = puLabel + unitLabel;
-  document.getElementById('cf-word').textContent = w.en;
-  document.getElementById('cf-phonetic').textContent = w.ph || '';
-  document.getElementById('cb-unit').textContent = puLabel + unitLabel;
-  document.getElementById('cb-meaning').textContent = w.zh;
-  document.getElementById('cb-sentence').textContent = w.ex || '';
+  // Title
+  const titles = {1:'学习新词', 2:'快速复习', 3:'部分拼写', 4:'完整拼写'};
+  document.getElementById('review-title').textContent = titles[p] || '学习完成';
 
-  if (state.speakEnabled) speakWord(w.en);
+  // Hide all panels
+  ['review-p1','review-p2','review-p3','review-p4','review-summary'].forEach(
+    id => document.getElementById(id).style.display = 'none'
+  );
 
-  const pct = Math.round(((state.flashIdx+1)/state.flashOrder.length)*100);
-  document.getElementById('flash-progress').style.width = pct + '%';
-  document.getElementById('flash-progress-text').textContent = `${state.flashIdx+1} / ${state.flashOrder.length}`;
-
-  const markBtn = document.getElementById('mark-btn');
-  if (state.masteredIds.has(w.id)) {
-    markBtn.textContent = '⭐ 已掌握';
-    markBtn.style.background = '#A8D5A2';
-  } else {
-    markBtn.textContent = '⭐ 标记掌握';
-    markBtn.style.background = 'var(--green)';
+  // Phase 1/2/3/4: all use pending/passed tracking
+  if (reviewState.pending.length === 0 && reviewState.passed.length === total) {
+    advanceReviewPhase();
+    return;
   }
-  updateStarCount();
+  const done = reviewState.passed.length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('review-progress').style.width = pct + '%';
+  document.getElementById('review-progress-text').textContent = `已通过 ${done} / ${total}`;
+
+  const wordIdx = reviewState.pending[reviewState.idx % reviewState.pending.length];
+  const w = reviewState.words[wordIdx];
+
+  if (p === 1) renderPhase1(w);
+  else if (p === 2) renderPhase2(w);
+  else if (p === 3) renderPhase3(w);
+  else if (p === 4) renderPhase4(w);
 }
 
-function flipCard() {
-  document.getElementById('flashcard').classList.toggle('flipped');
+// ═══════════════════════════════════════
+// PHASE 1: Learn new words (flip → 已掌握/没记住)
+// ═══════════════════════════════════════
+function renderPhase1(w) {
+  document.getElementById('review-p1').style.display = 'flex';
+  reviewState.flipped = false;
+
+  document.getElementById('rp1-en').textContent = w.en;
+  document.getElementById('rp1-ph').textContent = w.ph || '';
+  document.getElementById('rp1-zh').textContent = w.zh;
+  document.getElementById('rp1-ex').textContent = w.ex || '';
+  document.getElementById('rp1-answer').style.display = 'none';
+  document.getElementById('rp1-flip-hint').style.display = '';
+
+  // Speak the word
+  reviewSpeak(w.en);
+
+  // Buttons: before flip → "放弃" + "点击卡片翻转"
+  const btnL = document.getElementById('rv-btn-left');
+  const btnR = document.getElementById('rv-btn-right');
+  btnL.textContent = '🚪 放弃';
+  btnL.className = 'review-btn secondary';
+  btnL.style.display = '';
+  btnR.textContent = '点击卡片查看释义 👆';
+  btnR.disabled = true;
+  btnR.className = 'review-btn primary';
+  document.getElementById('review-controls').style.display = 'flex';
 }
 
-function flashNav(dir) {
-  const len = state.flashOrder.length;
-  state.flashIdx = (state.flashIdx + dir + len) % len;
-  if (dir === 1) {
-    state.flashSessionCount++;
-    if (flashCheckIfNeeded()) return;
-  }
-  renderFlash();
+function reviewP1Flip() {
+  if (reviewState.flipped) return;
+  reviewState.flipped = true;
+  document.getElementById('rp1-answer').style.display = '';
+  document.getElementById('rp1-flip-hint').style.display = 'none';
+
+  // After flip: show "已掌握" / "没记住"
+  const btnL = document.getElementById('rv-btn-left');
+  const btnR = document.getElementById('rv-btn-right');
+  btnR.textContent = '✅ 已掌握';
+  btnR.disabled = false;
+  btnR.className = 'review-btn success';
+  btnL.textContent = '❌ 没记住';
+  btnL.className = 'review-btn danger';
+
+  const wordIdx = reviewState.pending[reviewState.idx % reviewState.pending.length];
+  reviewSpeak(reviewState.words[wordIdx].en);
 }
 
-function markMastered() {
-  const idx = state.flashOrder[state.flashIdx];
-  const w = state.words[idx];
-  if (state.masteredIds.has(w.id)) {
-    state.masteredIds.delete(w.id);
-    showToast('取消标记');
-    saveMastered();
-    renderFlash();
-  } else {
-    state.masteredIds.add(w.id);
-    saveMastered();
-    // Check if all words in current session are mastered
-    const allMastered = state.flashOrder.every(i => state.masteredIds.has(state.words[i].id));
-    if (allMastered) {
-      showToast('🎉 全部掌握！太棒了！');
-      setTimeout(() => goHome(), 1500);
+// ═══════════════════════════════════════
+// PHASE 2: Quick review (flip & remember)
+// ═══════════════════════════════════════
+function renderPhase2(w) {
+  document.getElementById('review-p2').style.display = 'flex';
+  reviewState.flipped = false;
+
+  document.getElementById('rp2-en').textContent = w.en;
+  document.getElementById('rp2-ph').textContent = w.ph || '';
+  document.getElementById('rp2-zh').textContent = w.zh;
+  document.getElementById('rp2-ex').textContent = w.ex || '';
+  document.getElementById('rp2-answer').style.display = 'none';
+  document.getElementById('rp2-flip-hint').style.display = '';
+
+  reviewSpeak(w.en);
+
+  const btnL = document.getElementById('rv-btn-left');
+  const btnR = document.getElementById('rv-btn-right');
+  btnL.textContent = '🚪 放弃';
+  btnL.style.display = '';
+  btnL.className = 'review-btn secondary';
+  btnR.textContent = '点击卡片翻转 👆';
+  btnR.disabled = true;
+  btnR.className = 'review-btn primary';
+  document.getElementById('review-controls').style.display = 'flex';
+}
+
+function reviewP2Flip() {
+  if (reviewState.flipped) return;
+  reviewState.flipped = true;
+  document.getElementById('rp2-answer').style.display = '';
+  document.getElementById('rp2-flip-hint').style.display = 'none';
+
+  const btnL = document.getElementById('rv-btn-left');
+  const btnR = document.getElementById('rv-btn-right');
+  btnR.textContent = '✅ 记住了';
+  btnR.disabled = false;
+  btnR.className = 'review-btn success';
+  btnL.textContent = '❌ 没记住';
+  btnL.className = 'review-btn danger';
+
+  const wordIdx = reviewState.pending[reviewState.idx % reviewState.pending.length];
+  reviewSpeak(reviewState.words[wordIdx].en);
+}
+
+// ═══════════════════════════════════════
+// PHASE 3: Partial spelling
+// ═══════════════════════════════════════
+function generateHint(word) {
+  const letters = word.split('');
+  if (letters.length <= 2) return letters.join(' ');
+  const result = letters.map((ch, i) => {
+    if (i === 0 || i === letters.length - 1) return ch;
+    if (ch === ' ' || ch === '-') return ch;
+    return Math.random() < 0.35 ? ch : '_';
+  });
+  return result.join(' ');
+}
+
+function renderPhase3(w) {
+  document.getElementById('review-p3').style.display = 'flex';
+  reviewState.answered = false;
+  reviewState.wasCorrect = false;
+
+  document.getElementById('rp3-zh').textContent = w.zh;
+  document.getElementById('rp3-hint').textContent = generateHint(w.en);
+  document.getElementById('rp3-ex').textContent = w.ex ? w.ex.replace(new RegExp(w.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi'), '____') : '';
+
+  const inp = document.getElementById('rp3-input');
+  inp.value = '';
+  inp.className = 'review-input';
+  inp.disabled = false;
+  setTimeout(() => inp.focus(), 100);
+  document.getElementById('rp3-feedback').textContent = '';
+  document.getElementById('rp3-feedback').className = 'review-feedback';
+
+  reviewSpeak(w.en);
+
+  const btnL = document.getElementById('rv-btn-left');
+  const btnR = document.getElementById('rv-btn-right');
+  btnL.textContent = '🚪 放弃';
+  btnL.style.display = '';
+  btnL.className = 'review-btn secondary';
+  btnR.textContent = '✅ 提交';
+  btnR.disabled = false;
+  btnR.className = 'review-btn primary';
+  document.getElementById('review-controls').style.display = 'flex';
+}
+
+// ═══════════════════════════════════════
+// PHASE 4: Full spelling
+// ═══════════════════════════════════════
+function renderPhase4(w) {
+  document.getElementById('review-p4').style.display = 'flex';
+  reviewState.answered = false;
+  reviewState.wasCorrect = false;
+
+  document.getElementById('rp4-zh').textContent = w.zh;
+  document.getElementById('rp4-ex').textContent = w.ex ? w.ex.replace(new RegExp(w.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi'), '____') : '';
+
+  const inp = document.getElementById('rp4-input');
+  inp.value = '';
+  inp.className = 'review-input';
+  inp.disabled = false;
+  setTimeout(() => inp.focus(), 100);
+  document.getElementById('rp4-feedback').textContent = '';
+  document.getElementById('rp4-feedback').className = 'review-feedback';
+
+  // Don't speak immediately in full spelling — let student think first
+  // But they can tap the speaker button
+
+  const btnL = document.getElementById('rv-btn-left');
+  const btnR = document.getElementById('rv-btn-right');
+  btnL.textContent = '🚪 放弃';
+  btnL.style.display = '';
+  btnL.className = 'review-btn secondary';
+  btnR.textContent = '✅ 提交';
+  btnR.disabled = false;
+  btnR.className = 'review-btn primary';
+  document.getElementById('review-controls').style.display = 'flex';
+}
+
+// ═══════════════════════════════════════
+// BUTTON ACTIONS
+// ═══════════════════════════════════════
+function reviewLeftAction() {
+  const p = reviewState.phase;
+
+  // Phase 1: "没记住" (after flip) or "放弃"
+  if (p === 1) {
+    if (reviewState.flipped) {
+      // 没记住 → move to next in pending (will cycle back)
+      reviewState.attempts[1]++;
+      reviewState.idx++;
+      if (reviewState.idx >= reviewState.pending.length) reviewState.idx = 0;
+      renderReview();
     } else {
-      showToast('已标记为掌握 ⭐');
-      // Auto-advance to next unmastered word
-      const len = state.flashOrder.length;
-      let next = (state.flashIdx + 1) % len;
-      let attempts = 0;
-      while (state.masteredIds.has(state.words[state.flashOrder[next]].id) && attempts < len) {
-        next = (next + 1) % len;
-        attempts++;
-      }
-      state.flashIdx = next;
-      state.flashSessionCount++;
-      if (flashCheckIfNeeded()) return;
-      renderFlash();
+      reviewQuit();
     }
+    return;
+  }
+
+  // Phase 2: "没记住" (after flip) or "放弃"
+  if (p === 2) {
+    if (reviewState.flipped) {
+      reviewState.attempts[2]++;
+      reviewState.idx++;
+      if (reviewState.idx >= reviewState.pending.length) reviewState.idx = 0;
+      renderReview();
+    } else {
+      reviewQuit();
+    }
+    return;
+  }
+
+  // Phase 3/4: always "放弃"
+  reviewQuit();
+}
+
+function reviewRightAction() {
+  const p = reviewState.phase;
+
+  // Phase 1: "已掌握" (after flip)
+  if (p === 1) {
+    if (!reviewState.flipped) return;
+    reviewState.attempts[1]++;
+    reviewState.correct[1]++;
+    const removed = reviewState.pending.splice(reviewState.idx, 1)[0];
+    reviewState.passed.push(removed);
+    if (reviewState.pending.length > 0 && reviewState.idx >= reviewState.pending.length) reviewState.idx = 0;
+    renderReview();
+    return;
+  }
+
+  // Phase 2: "记住了" (after flip)
+  if (p === 2) {
+    if (!reviewState.flipped) return;
+    reviewState.attempts[2]++;
+    reviewState.correct[2]++;
+    const removed = reviewState.pending.splice(reviewState.idx, 1)[0];
+    reviewState.passed.push(removed);
+    if (reviewState.pending.length > 0 && reviewState.idx >= reviewState.pending.length) reviewState.idx = 0;
+    renderReview();
+    return;
+  }
+
+  // Phase 3/4: "提交" or "下一个"
+  if (p === 3 || p === 4) {
+    if (reviewState.answered) {
+      // After feedback → next
+      if (reviewState.wasCorrect) {
+        const removed = reviewState.pending.splice(reviewState.idx, 1)[0];
+        reviewState.passed.push(removed);
+        if (reviewState.pending.length > 0 && reviewState.idx >= reviewState.pending.length) reviewState.idx = 0;
+      } else {
+        reviewState.idx++;
+        if (reviewState.idx >= reviewState.pending.length) reviewState.idx = 0;
+      }
+      renderReview();
+    } else {
+      checkSpellingAnswer(p);
+    }
+    return;
+  }
+
+  // Phase 5 = summary
+  if (p === 5) {
+    // "继续学习" or "休息"
+    // This is handled by dedicated buttons, not here
   }
 }
 
+function checkSpellingAnswer(phase) {
+  const inputId = phase === 3 ? 'rp3-input' : 'rp4-input';
+  const feedbackId = phase === 3 ? 'rp3-feedback' : 'rp4-feedback';
+
+  const inp = document.getElementById(inputId);
+  const fb = document.getElementById(feedbackId);
+  const wordIdx = reviewState.pending[reviewState.idx % reviewState.pending.length];
+  const w = reviewState.words[wordIdx];
+  const answer = inp.value.trim().toLowerCase();
+  const correct = w.en.trim().toLowerCase();
+
+  reviewState.attempts[phase]++;
+  reviewState.answered = true;
+
+  if (answer === correct) {
+    reviewState.wasCorrect = true;
+    reviewState.correct[phase]++;
+    inp.className = 'review-input correct';
+    fb.textContent = '✅ 正确！';
+    fb.className = 'review-feedback ok';
+  } else {
+    reviewState.wasCorrect = false;
+    inp.className = 'review-input wrong';
+    fb.textContent = '❌ 正确答案：' + w.en;
+    fb.className = 'review-feedback fail';
+  }
+  reviewSpeak(w.en);
+
+  inp.disabled = true;
+  document.getElementById('rv-btn-right').textContent = '下一个 →';
+  document.getElementById('rv-btn-right').className = 'review-btn primary';
+}
+
+// ═══════════════════════════════════════
+// PHASE TRANSITIONS
+// ═══════════════════════════════════════
+function advanceReviewPhase() {
+  const total = reviewState.words.length;
+
+  if (reviewState.phase === 1) {
+    // Phase 1 done → Phase 2
+    reviewState.phase = 2;
+    reviewState.pending = shuffle([...Array(total).keys()]);
+    reviewState.passed = [];
+    reviewState.idx = 0;
+    reviewState.flipped = false;
+    renderReview();
+  } else if (reviewState.phase < 4) {
+    // Phase 2→3, 3→4
+    reviewState.phase++;
+    reviewState.pending = shuffle([...Array(total).keys()]);
+    reviewState.passed = [];
+    reviewState.idx = 0;
+    reviewState.answered = false;
+    renderReview();
+  } else {
+    // Phase 4 done → show summary
+    showReviewSummary();
+  }
+}
+
+// ═══════════════════════════════════════
+// SUMMARY + CONTINUE/REST
+// ═══════════════════════════════════════
+function showReviewSummary() {
+  reviewState.phase = 5; // summary phase
+
+  ['review-p1','review-p2','review-p3','review-p4'].forEach(
+    id => document.getElementById(id).style.display = 'none'
+  );
+  document.getElementById('review-summary').style.display = 'flex';
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('rp-dot-' + i).className = 'review-phase-dot done';
+  }
+  document.getElementById('review-phase-label').textContent = '🎉 全部完成！';
+  document.getElementById('review-progress').style.width = '100%';
+  document.getElementById('review-progress-text').textContent = '10个单词全部掌握';
+  document.getElementById('review-title').textContent = '学习完成';
+
+  const total = reviewState.words.length;
+  document.getElementById('rs-p2').textContent = reviewState.correct[2] + '/' + total;
+  document.getElementById('rs-p3').textContent = reviewState.correct[3] + '/' + total;
+  document.getElementById('rs-p4').textContent = reviewState.correct[4] + '/' + total;
+
+  // Mark all 10 words as mastered
+  let newMastered = 0;
+  reviewState.words.forEach(w => {
+    if (!state.masteredIds.has(w.id)) {
+      state.masteredIds.add(w.id);
+      newMastered++;
+    }
+  });
+  if (newMastered > 0) {
+    saveMastered();
+    updateLeaderboardMastered();
+    document.getElementById('rs-mastered-msg').textContent = `⭐ ${newMastered} 个新单词已标记为掌握！`;
+  } else {
+    document.getElementById('rs-mastered-msg').textContent = '⭐ 这些单词已经掌握！';
+  }
+
+  // Record score
+  state.quizScore = reviewState.correct[4];
+  state.quizCorrect = reviewState.correct[4];
+  state.quizTotal = total;
+  if (state.quizScore > 0) recordQuizResult();
+  state.quizScore = 0;
+  state.quizCorrect = 0;
+  state.quizTotal = 0;
+
+  // Show continue / rest buttons
+  const btnL = document.getElementById('rv-btn-left');
+  const btnR = document.getElementById('rv-btn-right');
+  btnL.textContent = '🏠 休息一下';
+  btnL.style.display = '';
+  btnL.className = 'review-btn secondary';
+  btnL.onclick = function() { goHome(); };
+  btnR.textContent = '📚 继续学下10个';
+  btnR.disabled = false;
+  btnR.className = 'review-btn success';
+  btnR.onclick = function() {
+    // Restore default onclick
+    btnL.onclick = function() { reviewLeftAction(); };
+    btnR.onclick = function() { reviewRightAction(); };
+    // Move to next batch
+    reviewState.batchStart += 10;
+    startBatch();
+  };
+  document.getElementById('review-controls').style.display = 'flex';
+}
+
+function reviewQuit() {
+  // Reset button handlers in case summary changed them
+  document.getElementById('rv-btn-left').onclick = function() { reviewLeftAction(); };
+  document.getElementById('rv-btn-right').onclick = function() { reviewRightAction(); };
+  goHome();
+}
+
+// Keep old function names alive for backward compatibility
+function renderFlash() {}
 function updateStarCount() {
   const words = getActiveWords();
   const mastered = words.filter(w => state.masteredIds.has(w.id)).length;
-  document.getElementById('flash-star-count').textContent = `⭐ ${mastered}/${words.length}`;
+  const el = document.getElementById('flash-star-count');
+  if (el) el.textContent = `⭐ ${mastered}/${words.length}`;
 }
+
+// Handle Enter key in spelling inputs
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const el = document.activeElement;
+    if (el && (el.id === 'rp3-input' || el.id === 'rp4-input')) {
+      e.preventDefault();
+      reviewRightAction();
+    }
+  }
+});
 
 // ═══════════════════════════════════════
 // RANDOM MODE
@@ -2760,6 +3341,11 @@ function cpContinue() {
 
 function cpExit() {
   document.getElementById('cp-modal').style.display = 'none';
+  // 中途退出闯关时也保存已获得的分数
+  if (state.quizScore > 0) recordQuizResult();
+  state.quizScore = 0;
+  state.quizCorrect = 0;
+  state.quizTotal = 0;
   if (state._cpExitCb) state._cpExitCb();
 }
 
@@ -2930,6 +3516,19 @@ function showQuizResult() {
 
   // Record to leaderboard
   recordQuizResult();
+  // 重置分数防止重复记录
+  state.quizScore = 0;
+  state.quizCorrect = 0;
+  state.quizTotal = 0;
+}
+
+// 中途退出闯关：保存得分并返回主页
+function exitQuiz() {
+  if (state.quizScore > 0) recordQuizResult();
+  state.quizScore = 0;
+  state.quizCorrect = 0;
+  state.quizTotal = 0;
+  goHome();
 }
 
 // ═══════════════════════════════════════
@@ -3098,32 +3697,49 @@ function calcComprehensiveScore(entry) {
 function recordQuizResult() {
   const nick = getNickname();
   if (!nick) return;
-  const entry = {
-    nickname: nick,
-    score: state.quizScore,
-    correct: state.quizCorrect,
-    total: state.quizTotal,
-    mastered: state.masteredIds.size,
-    timestamp: Date.now(),
-  };
-  entry.comprehensive = calcComprehensiveScore(entry);
+  if (state.quizScore <= 0) return; // 没有得分则不记录
 
   const data = getLeaderboardData();
-  // Keep each player's best comprehensive score
   const existIdx = data.findIndex(e => e.nickname === nick);
   if (existIdx >= 0) {
-    if (entry.comprehensive > data[existIdx].comprehensive) {
-      data[existIdx] = entry;
-    } else {
-      // Update mastered count even if quiz wasn't better
-      data[existIdx].mastered = Math.max(data[existIdx].mastered, entry.mastered);
-      data[existIdx].comprehensive = calcComprehensiveScore(data[existIdx]);
-    }
+    // 累加闯关得分到历史总分
+    data[existIdx].score += state.quizScore;
+    data[existIdx].correct += state.quizCorrect;
+    data[existIdx].total += state.quizTotal;
+    data[existIdx].mastered = Math.max(data[existIdx].mastered, state.masteredIds.size);
+    data[existIdx].timestamp = Date.now();
+    data[existIdx].comprehensive = calcComprehensiveScore(data[existIdx]);
   } else {
+    const entry = {
+      nickname: nick,
+      score: state.quizScore,
+      correct: state.quizCorrect,
+      total: state.quizTotal,
+      mastered: state.masteredIds.size,
+      timestamp: Date.now(),
+    };
+    entry.comprehensive = calcComprehensiveScore(entry);
     data.push(entry);
   }
   saveLeaderboardData(data);
   refreshLeaderboard();
+}
+
+// 更新排行榜中的掌握数（词卡模式标记后调用）
+function updateLeaderboardMastered() {
+  const nick = getNickname();
+  if (!nick) return;
+  const data = getLeaderboardData();
+  const existIdx = data.findIndex(e => e.nickname === nick);
+  if (existIdx >= 0) {
+    data[existIdx].mastered = Math.max(data[existIdx].mastered, state.masteredIds.size);
+    data[existIdx].comprehensive = calcComprehensiveScore(data[existIdx]);
+  } else if (state.masteredIds.size > 0) {
+    const entry = {nickname:nick, score:0, correct:0, total:0, mastered:state.masteredIds.size, timestamp:Date.now()};
+    entry.comprehensive = calcComprehensiveScore(entry);
+    data.push(entry);
+  }
+  saveLeaderboardData(data);
 }
 
 function refreshLeaderboard() {
@@ -3176,18 +3792,25 @@ function refreshLeaderboard() {
 }
 
 // ═══════════════════════════════════════
-// TOUCH / SWIPE for flashcards
+// TOUCH / SWIPE for review cards (phase 1 learning)
 // ═══════════════════════════════════════
 let touchStartX = 0;
-document.getElementById('card-stage').addEventListener('touchstart', e => {
-  touchStartX = e.touches[0].clientX;
-}, {passive:true});
-document.getElementById('card-stage').addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  if (Math.abs(dx) > 60) {
-    flashNav(dx < 0 ? 1 : -1);
-  }
-}, {passive:true});
+const reviewEl = document.getElementById('flash-review');
+if (reviewEl) {
+  reviewEl.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+  }, {passive:true});
+  reviewEl.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 60 && (reviewState.phase === 1 || reviewState.phase === 2)) {
+      // Swipe only works after card is flipped
+      if (reviewState.flipped) {
+        if (dx < 0) reviewRightAction(); // swipe left → 已掌握/记住了
+        else reviewLeftAction(); // swipe right → 没记住
+      }
+    }
+  }, {passive:true});
+}
 
 // ═══════════════════════════════════════
 // INIT
