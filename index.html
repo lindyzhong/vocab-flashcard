@@ -582,10 +582,10 @@ button:active { transform: scale(0.96); }
     </div>
 
     <!-- Leaderboard -->
-    <div class="section-title">排行榜 TOP 5</div>
+    <div class="section-title">全网排行榜 TOP 5</div>
     <div class="leaderboard" id="leaderboard">
       <div class="lb-header">
-        <h3>🏆 总分排名</h3>
+        <h3>🏆 全网总分排名</h3>
         <div style="display:flex;align-items:center;gap:6px;">
           <span class="lb-nickname" id="lb-my-nick" onclick="changeNickname()">我的昵称</span>
           <span onclick="document.getElementById('rules-popup').style.display='flex'" style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">?</span>
@@ -3676,9 +3676,11 @@ function changeNickname() {
 }
 
 // ═══════════════════════════════════════
-// LEADERBOARD
+// LEADERBOARD (联网排名 + 本地缓存)
 // ═══════════════════════════════════════
-// Data: [{nickname, score, mastered, correct, total, timestamp}]
+const LEADERBOARD_API = 'https://vocab-api.12202948.workers.dev';
+
+// 本地缓存（网络不好时回退使用）
 function getLeaderboardData() {
   try {
     const d = localStorage.getItem('pu3_leaderboard');
@@ -3689,20 +3691,44 @@ function saveLeaderboardData(data) {
   localStorage.setItem('pu3_leaderboard', JSON.stringify(data));
 }
 
-// 总分 = 闯关得分 + 掌握单词数（每项各1分，连对3题额外+2已含在quizScore中）
 function calcComprehensiveScore(entry) {
-  return entry.score + entry.mastered;
+  return (entry.score || 0) + (entry.mastered || 0);
+}
+
+// 向服务器提交成绩（异步，不阻塞UI）
+async function syncScoreToServer(nickname, scoreIncrement, mastered, correctIncrement, totalIncrement) {
+  try {
+    const resp = await fetch(LEADERBOARD_API + '/score', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nickname: nickname,
+        score: scoreIncrement,
+        mastered: mastered,
+        correct: correctIncrement,
+        total: totalIncrement,
+      }),
+    });
+    const result = await resp.json();
+    if (result.ok) {
+      console.log('成绩已同步到服务器', result.entry);
+    }
+    return result;
+  } catch (e) {
+    console.warn('同步成绩失败（网络问题），本地已保存', e);
+    return null;
+  }
 }
 
 function recordQuizResult() {
   const nick = getNickname();
   if (!nick) return;
-  if (state.quizScore <= 0) return; // 没有得分则不记录
+  if (state.quizScore <= 0) return;
 
+  // 本地保存
   const data = getLeaderboardData();
   const existIdx = data.findIndex(e => e.nickname === nick);
   if (existIdx >= 0) {
-    // 累加闯关得分到历史总分
     data[existIdx].score += state.quizScore;
     data[existIdx].correct += state.quizCorrect;
     data[existIdx].total += state.quizTotal;
@@ -3722,6 +3748,11 @@ function recordQuizResult() {
     data.push(entry);
   }
   saveLeaderboardData(data);
+
+  // 同步到服务器（异步）
+  syncScoreToServer(nick, state.quizScore, state.masteredIds.size, state.quizCorrect, state.quizTotal)
+    .then(() => refreshLeaderboard());
+
   refreshLeaderboard();
 }
 
@@ -3729,6 +3760,8 @@ function recordQuizResult() {
 function updateLeaderboardMastered() {
   const nick = getNickname();
   if (!nick) return;
+
+  // 本地保存
   const data = getLeaderboardData();
   const existIdx = data.findIndex(e => e.nickname === nick);
   if (existIdx >= 0) {
@@ -3740,39 +3773,30 @@ function updateLeaderboardMastered() {
     data.push(entry);
   }
   saveLeaderboardData(data);
+
+  // 同步到服务器（只更新 mastered，score 增量为 0）
+  syncScoreToServer(nick, 0, state.masteredIds.size, 0, 0);
 }
 
-function refreshLeaderboard() {
-  const data = getLeaderboardData();
-  data.forEach(e => { e.comprehensive = calcComprehensiveScore(e); });
+// 从服务器获取排行榜并渲染
+async function fetchOnlineLeaderboard() {
+  try {
+    const resp = await fetch(LEADERBOARD_API + '/leaderboard');
+    const result = await resp.json();
+    if (result.ok && result.leaderboard) {
+      return result.leaderboard;
+    }
+  } catch (e) {
+    console.warn('获取在线排行榜失败，使用本地数据', e);
+  }
+  return null;
+}
 
+function renderLeaderboardUI(data, myNick) {
   const container = document.getElementById('lb-list');
   if (!container) return;
 
-  // Real-time: update current user's mastered count in data
-  const myNick = getNickname();
-  const curMastered = state.masteredIds.size;
-
-  if (myNick) {
-    const myIdx = data.findIndex(e => e.nickname === myNick);
-    if (myIdx >= 0) {
-      // Update mastered with live value (take max)
-      data[myIdx].mastered = Math.max(data[myIdx].mastered, curMastered);
-      data[myIdx].comprehensive = calcComprehensiveScore(data[myIdx]);
-    } else if (curMastered > 0) {
-      // User hasn't done a quiz yet but has mastered words — add them
-      const entry = {nickname:myNick, score:0, correct:0, total:0, mastered:curMastered, timestamp:Date.now()};
-      entry.comprehensive = calcComprehensiveScore(entry);
-      data.push(entry);
-    }
-    // Re-sort after update
-    data.sort((a, b) => b.comprehensive - a.comprehensive);
-    // Save back so leaderboard persists the live mastered count
-    saveLeaderboardData(data);
-  }
-
   const top5 = data.slice(0, 5);
-
   if (!top5.length) {
     container.innerHTML = '<div class="lb-empty">完成闯关测试即可上榜</div>';
     return;
@@ -3786,9 +3810,42 @@ function refreshLeaderboard() {
     return `<div class="lb-row">
       <div class="lb-rank">${rankDisplay}</div>
       <div class="lb-name" style="${highlight}">${e.nickname}${isMe ? ' (我)' : ''}</div>
-      <div class="lb-score">${e.comprehensive} 分</div>
+      <div class="lb-score">${e.comprehensive || (e.score + e.mastered)} 分</div>
     </div>`;
   }).join('');
+}
+
+function refreshLeaderboard() {
+  const myNick = getNickname();
+
+  // 先用本地数据快速渲染
+  const localData = getLeaderboardData();
+  localData.forEach(e => { e.comprehensive = calcComprehensiveScore(e); });
+  if (myNick) {
+    const myIdx = localData.findIndex(e => e.nickname === myNick);
+    if (myIdx >= 0) {
+      localData[myIdx].mastered = Math.max(localData[myIdx].mastered, state.masteredIds.size);
+      localData[myIdx].comprehensive = calcComprehensiveScore(localData[myIdx]);
+    } else if (state.masteredIds.size > 0) {
+      const entry = {nickname:myNick, score:0, correct:0, total:0, mastered:state.masteredIds.size, timestamp:Date.now()};
+      entry.comprehensive = calcComprehensiveScore(entry);
+      localData.push(entry);
+    }
+    localData.sort((a, b) => b.comprehensive - a.comprehensive);
+    saveLeaderboardData(localData);
+  }
+  renderLeaderboardUI(localData, myNick);
+
+  // 然后异步从服务器获取最新数据覆盖
+  fetchOnlineLeaderboard().then(onlineData => {
+    if (onlineData && onlineData.length > 0) {
+      onlineData.forEach(e => { e.comprehensive = (e.score || 0) + (e.mastered || 0); });
+      onlineData.sort((a, b) => b.comprehensive - a.comprehensive);
+      renderLeaderboardUI(onlineData, myNick);
+      // 缓存到本地
+      saveLeaderboardData(onlineData);
+    }
+  });
 }
 
 // ═══════════════════════════════════════
