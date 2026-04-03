@@ -3695,6 +3695,45 @@ function calcComprehensiveScore(entry) {
   return (entry.score || 0) + (entry.mastered || 0);
 }
 
+// 首次同步：把本地已有成绩上传到服务器（只执行一次）
+async function initialSyncToServer() {
+  const synced = localStorage.getItem('pu3_online_synced');
+  if (synced) return; // 已同步过，跳过
+
+  const nick = getNickname();
+  if (!nick) return;
+
+  const data = getLeaderboardData();
+  const myEntry = data.find(e => e.nickname === nick);
+  if (!myEntry) return; // 本地没有成绩，无需同步
+
+  try {
+    // 先查服务器上是否已有该用户的数据
+    const checkResp = await fetch(LEADERBOARD_API + '/user?nickname=' + encodeURIComponent(nick));
+    const checkResult = await checkResp.json();
+
+    if (checkResult.ok && !checkResult.entry) {
+      // 服务器上没有该用户，上传本地全部累计数据
+      await fetch(LEADERBOARD_API + '/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nickname: nick,
+          score: myEntry.score || 0,
+          mastered: myEntry.mastered || 0,
+          correct: myEntry.correct || 0,
+          total: myEntry.total || 0,
+        }),
+      });
+      console.log('首次同步完成：本地成绩已上传到服务器');
+    }
+    localStorage.setItem('pu3_online_synced', '1');
+    refreshLeaderboard(); // 同步后刷新排行榜
+  } catch (e) {
+    console.warn('首次同步失败，下次再试', e);
+  }
+}
+
 // 向服务器提交成绩（异步，不阻塞UI）
 async function syncScoreToServer(nickname, scoreIncrement, mastered, correctIncrement, totalIncrement) {
   try {
@@ -3876,6 +3915,7 @@ loadState();
 updateHomeWordCount();
 checkNickname();
 refreshLeaderboard();
+initialSyncToServer(); // 首次打开时，把本地已有成绩同步到服务器
 
 // Inject default home count
 const homeCountBadge = document.getElementById('word-count-badge');
